@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Commuter Jabodetabek — Interactive 2D to 3D Transit Map</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <main id="app-shell" class="app-shell">
+    <!-- BACKGROUND BERLAPIS (parallax mengikuti kamera peta) -->
+    <div id="bg-scene" class="bg-scene" aria-hidden="true">
+      <div class="bg-wash"></div><div class="bg-grid"></div><div class="bg-grain"></div><div class="bg-vignette"></div>
+    </div>
+    <!-- JAM LIVE (WIB) -->
+    <div id="live-clock" class="live-clock" role="timer" aria-label="Waktu sekarang, WIB">
+      <span id="lc-time" class="lc-time">--:--:--</span>
+      <span class="lc-meta"><span id="lc-date">&nbsp;</span><b>WIB</b></span>
+    </div>
+
+    <!-- LAYER 1: FREEMOVE SCHEMATIC TRANSIT MAP (Matches User Figma Design) -->
+    <section id="map-layer" class="map-layer" aria-label="Peta Jalur KRL Jabodetabek">
+      <div id="map-viewport" class="map-viewport">
+        <svg id="transit-svg" class="transit-svg" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <filter id="train-shadow" x="-60%" y="-60%" width="220%" height="220%">
+              <feDropShadow dx="0" dy="2.5" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.28" />
+            </filter>
+            <filter id="label-shadow" x="-30%" y="-40%" width="160%" height="180%">
+              <feDropShadow dx="0" dy="1" stdDeviation="1.1" flood-color="#0f172a" flood-opacity="0.16" />
+            </filter>
+          </defs>
+          <g id="map-world">
+            <g id="layer-lines"></g>
+            <g id="layer-trains"></g>
+            <g id="layer-hubs"></g>
+            <g id="layer-stations"></g>
+            <g id="layer-selection"></g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Bottom-Left Floating Card (Overview Legend <-> Selected Station Info) -->
+      <div id="left-dock" class="left-dock">
+      <!-- Blok Jadwal Kereta (per stasiun) -->
+      <section id="sched-card" class="floating-card sched-card" aria-label="Jadwal kereta per stasiun">
+        <button id="sched-toggle" class="sched-head" aria-expanded="true" aria-controls="sched-body">
+          <span class="sched-head-text">
+            <span class="sched-kicker">Jadwal kereta datang</span>
+            <span id="sched-station-name" class="sched-station-name">Manggarai</span>
+            <span id="sched-summary" class="sched-summary"></span>
+          </span>
+          <svg class="sched-chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div id="sched-body" class="sched-body">
+          <div id="sched-tabs" class="sched-tabs" role="tablist" aria-label="Arah kereta"></div>
+          <ol id="sched-list" class="sched-list" aria-live="polite"></ol>
+          <label class="sched-pick"><span>Ganti stasiun</span>
+            <select id="sched-station" class="sched-select"></select>
+          </label>
+          <p class="sched-foot">Gapeka 2026, update 1 Des 2026. Jadwal rencana, bukan posisi kereta real-time.</p>
+        </div>
+      </section>
+
+      <aside id="info-card" class="floating-card">
+        <div id="card-overview">
+          <h1 class="card-heading">The Commuter</h1>
+          <p class="card-sub">Jabodetabek</p>
+          <ul class="legend-list">
+            <li><span class="line-swatch" style="background:#ef4444"></span><span class="leg-name">Bogor/Nambo Line</span><span class="leg-count">35</span></li>
+            <li><span class="line-swatch" style="background:#0ea5e9"></span><span class="leg-name">Cikarang Line</span><span class="leg-count">27</span></li>
+            <li><span class="line-swatch" style="background:#ec4899"></span><span class="leg-name">Tanjung Priok Line</span><span class="leg-count">4</span></li>
+            <li><span class="line-swatch" style="background:#d97706"></span><span class="leg-name">Tangerang Line</span><span class="leg-count">11</span></li>
+            <li><span class="line-swatch" style="background:#84cc16"></span><span class="leg-name">Rangkasbitung Line</span><span class="leg-count">20</span></li>
+            <li><span class="line-swatch" style="background:#15803d"></span><span class="leg-name">Merak Local Line</span><span class="leg-count">11</span></li>
+          </ul>
+          <p class="card-tip">Drag untuk freemove · Scroll untuk zoom · Klik kotak stasiun</p>
+        </div>
+
+        <div id="card-station" class="hidden">
+          <div class="station-card-top">
+            <h2 id="cs-name" class="card-heading">Bogor</h2>
+            <span id="cs-code" class="code-pill">B 26</span>
+          </div>
+          <p id="cs-route" class="card-sub">Bogor - Jakarta Kota</p>
+          <div class="cs-line-row">
+            <span id="cs-swatch" class="line-swatch" style="background:#ef4444"></span>
+            <span id="cs-line-name" class="leg-name">Bogor Line</span>
+            <span id="cs-trains-count" class="leg-count">12</span>
+          </div>
+          <div class="cs-actions">
+            <button id="btn-enter-3d" class="btn-3d">Lihat Peron →</button>
+            <button id="btn-clear-sel" class="btn-secondary" title="Kembali ke overview">Reset</button>
+          </div>
+        </div>
+      </aside>
+      </div>
+
+      <!-- Bottom-Right Floating Zoom Controls -->
+      <div class="zoom-controls" aria-label="Kontrol Zoom Peta">
+        <button id="btn-zoom-in" class="zoom-btn" title="Zoom In">+</button>
+        <button id="btn-zoom-out" class="zoom-btn" title="Zoom Out">−</button>
+        <button id="btn-zoom-reset" class="zoom-btn" title="Reset Freemove View">↺</button>
+      </div>
+    </section>
+
+    <!-- LAYER 2: 2D ISOMETRIC SIDE-VIEW STATION & ARRIVING TRAIN -->
+    <section id="station-layer" class="station-layer" aria-label="Preview 2D Isometric Peron Stasiun">
+      <canvas id="station-canvas"></canvas>
+
+      <div class="hud-top">
+        <button id="btn-back-2d" class="hud-btn">← Kembali ke Peta</button>
+        <div class="cam-pills" aria-label="Pilih Bentuk Kereta">
+          <button class="cam-pill active" data-train="classic">KRL Klasik</button>
+          <button class="cam-pill" data-train="streamline">Streamline</button>
+          <button class="cam-pill" data-train="diesel">Lokal Hood</button>
+        </div>
+      </div>
+
+      <aside class="station-hud-card">
+        <div class="hud-card-head">
+          <span id="st3d-code" class="code-pill">B 26</span>
+          <span id="st3d-phase" class="phase-pill arriving">Kereta Masuk Peron...</span>
+        </div>
+        <h2 id="st3d-name" class="hud-title">Stasiun Bogor</h2>
+        <p id="st3d-meta" class="hud-meta">Bogor - Jakarta Kota · Peron 1</p>
+        <div class="hud-actions">
+          <button id="btn-replay-3d" class="hud-btn">Ulangi Kedatangan</button>
+          <button id="btn-depart-3d" class="hud-btn primary" disabled>Berangkatkan</button>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <script src="./krl-schedule-data.js"></script>
+  <script src="./krl-schedule.js"></script>
+  <script src="./krl-app.js"></script>
+</body>
+</html>
