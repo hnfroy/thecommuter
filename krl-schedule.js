@@ -69,6 +69,24 @@
     return tabs;
   }
 
+  // hitung mundur live (detik) untuk kereta terdekat
+  let nearest = null;
+  function countdown(rem, short) {
+    if (rem <= 0) return 'sekarang';
+    if (rem < 60) return `${rem} dtk${short ? '' : ' lagi'}`;
+    if (rem < 3600) return `${Math.ceil(rem / 60)} mnt${short ? '' : ' lagi'}`;
+    return `${Math.floor(rem / 3600)} j ${Math.ceil((rem % 3600) / 60) % 60} mnt${short ? '' : ' lagi'}`;
+  }
+  function updateSummary() {
+    if (!nearest) return;
+    const n = jakartaNow(), nowSec = (n.min < 180 ? n.min + 1440 : n.min) * 60 + n.s;
+    if (nearest.tomorrow) { $('sched-summary').textContent = `Kereta pertama besok ${hhmm(nearest.t)}`; return; }
+    const rem = nearest.t * 60 - nowSec;
+    $('sched-summary').textContent = `Berikutnya ${hhmm(nearest.t)}, ${countdown(rem)}`;
+    const e = document.querySelector('#sched-list .sched-item.is-next .sched-eta');
+    if (e) e.textContent = countdown(rem, true);
+  }
+
   function eta(diff) {
     if (diff <= 0) return 'sekarang';
     if (diff < 60) return `${diff} mnt`;
@@ -90,7 +108,7 @@
       card.style.setProperty('--c', state.color || '#9ca3af');
       tabsEl.innerHTML = '';
       body.innerHTML = '<li class="sched-empty">Stasiun ini tidak punya jadwal di Gapeka 2026 (tidak dilayani Commuter Line atau belum tercatat). Pilih stasiun lain di bawah atau di peta.</li>';
-      $('sched-summary').textContent = 'Tidak ada jadwal';
+      nearest = null; $('sched-summary').textContent = 'Tidak ada jadwal';
       return;
     }
 
@@ -111,11 +129,11 @@
 
     if (!shown.length) {
       body.innerHTML = '<li class="sched-empty">Tidak ada kereta di arah ini.</li>';
-      $('sched-summary').textContent = 'Tidak ada kereta';
+      nearest = null; $('sched-summary').textContent = 'Tidak ada kereta';
       return;
     }
     const n0 = shown[0];
-    $('sched-summary').textContent = tomorrow ? `Kereta pertama besok ${hhmm(n0.t)}` : `Berikutnya ${hhmm(n0.t)}, ${eta(n0.t - nowU)}`;
+    nearest = { t: n0.t, tomorrow };
 
     body.innerHTML = (tomorrow ? '<li class="sched-empty">Kereta terakhir hari ini sudah lewat. Ini kereta pertama besok.</li>' : '') +
       shown.map((r, i) => {
@@ -127,6 +145,7 @@
           <span class="sched-dest">${esc(main)}<span class="sched-sub"><i></i>KA ${esc(r.no)}, ${esc(LINE[r.line].name)}${esc(extra + note)}</span></span>
           <span class="sched-eta">${tomorrow ? 'besok' : eta(r.t - nowU)}</span></li>`;
       }).join('');
+    updateSummary();
   }
 
   let lastMinute = -1;
@@ -136,7 +155,7 @@
     if (n.s === 0 || lastMinute === -1) {
       $('lc-date').textContent = new Intl.DateTimeFormat('id-ID', { timeZone: TZ, weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date());
     }
-    if (n.min !== lastMinute) { lastMinute = n.min; render(); }
+    if (n.min !== lastMinute) { lastMinute = n.min; render(); } else updateSummary();
   }
 
   function init() {
@@ -147,7 +166,7 @@
       toggle.setAttribute('aria-expanded', String(open));
     };
     toggle.addEventListener('click', () => setOpen(card.classList.contains('collapsed')));
-    setOpen(!(window.innerHeight < 820 || window.innerWidth <= 640));
+    setOpen(false); // default tertutup; header sudah menampilkan kereta terdekat secara live
     $('sched-tabs').addEventListener('click', (e) => {
       const b = e.target.closest('.sched-tab'); if (!b) return;
       state.tab = b.dataset.tab; render();

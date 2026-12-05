@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>The Commuter - Jadwal Kereta Commuter JABODETABEK</title>
+  <meta name="theme-color" content="#fdfbf7" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
@@ -14,7 +18,7 @@
     </div>
     <!-- JAM LIVE (WIB) -->
     <div id="live-clock" class="live-clock" role="timer" aria-label="Waktu sekarang, WIB">
-      <span id="lc-time" class="lc-time">--:--:--</span>
+      <span class="lc-row"><i class="live-dot" aria-hidden="true"></i><span id="lc-time" class="lc-time">--:--:--</span></span>
       <span class="lc-meta"><span id="lc-date">&nbsp;</span><b>WIB</b></span>
     </div>
 
@@ -43,10 +47,10 @@
       <!-- Bottom-Left Floating Card (Overview Legend <-> Selected Station Info) -->
       <div id="left-dock" class="left-dock">
       <!-- Blok Jadwal Kereta (per stasiun) -->
-      <section id="sched-card" class="floating-card sched-card" aria-label="Jadwal kereta per stasiun">
-        <button id="sched-toggle" class="sched-head" aria-expanded="true" aria-controls="sched-body">
+      <section id="sched-card" class="floating-card sched-card collapsed" aria-label="Jadwal kereta per stasiun">
+        <button id="sched-toggle" class="sched-head" type="button" aria-expanded="false" aria-controls="sched-body">
           <span class="sched-head-text">
-            <span class="sched-kicker">Jadwal kereta datang</span>
+            <span class="sched-kicker"><i class="live-dot" aria-hidden="true"></i>Jadwal kereta datang</span>
             <span id="sched-station-name" class="sched-station-name">Manggarai</span>
             <span id="sched-summary" class="sched-summary"></span>
           </span>
