@@ -9,17 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./style.css" />
-  <link rel="icon" type="image/svg+xml" href="./favicon.ico" />
-
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://hnfroy.github.io/thecommuter/" />
-  <meta property="og:title" content="thecommuter — Jabodetabek KRL Live Map" />
-  <meta property="og:description" content="Pantau jadwal kereta, peron, dan jalur KRL Jabodetabek secara visual." />
-  <meta property="og:image" content="https://hnfroy.github.io/thecommuter/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="ph-clock" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm64-88a8,8,0,0,1-8,8H128a8,8,0,0,1-8-8V72a8,8,0,0,1,16,0v48h48A8,8,0,0,1,192,128Z"/></symbol><symbol id="ph-plus" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></symbol><symbol id="ph-minus" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H40a12,12,0,0,1,0-24H216A12,12,0,0,1,228,128Z"/></symbol><symbol id="ph-arrow-counter-clockwise" viewBox="0 0 256 256"><path d="M224,128a96,96,0,0,1-94.71,96H128A95.38,95.38,0,0,1,62.1,197.8a8,8,0,0,1,11-11.63A80,80,0,1,0,71.43,71.39a3.07,3.07,0,0,1-.26.25L44.59,96H72a8,8,0,0,1,0,16H24a8,8,0,0,1-8-8V56a8,8,0,0,1,16,0V85.8L60.25,60A96,96,0,0,1,224,128Z"/></symbol><symbol id="ph-caret-down" viewBox="0 0 256 256"><path d="M216.49,104.49l-80,80a12,12,0,0,1-17,0l-80-80a12,12,0,0,1,17-17L128,159l71.51-71.52a12,12,0,0,1,17,17Z"/></symbol><symbol id="ph-map-pin" viewBox="0 0 256 256"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"/></symbol><symbol id="ph-train-simple" viewBox="0 0 256 256"><path d="M184,24H72A32,32,0,0,0,40,56V184a32,32,0,0,0,32,32h8L65.6,235.2a8,8,0,1,0,12.8,9.6L100,216h56l21.6,28.8a8,8,0,1,0,12.8-9.6L176,216h8a32,32,0,0,0,32-32V56A32,32,0,0,0,184,24ZM72,40H184a16,16,0,0,1,16,16v64H56V56A16,16,0,0,1,72,40ZM184,200H72a16,16,0,0,1-16-16V136H200v48A16,16,0,0,1,184,200ZM96,172a12,12,0,1,1-12-12A12,12,0,0,1,96,172Zm88,0a12,12,0,1,1-12-12A12,12,0,0,1,184,172Z"/></symbol><symbol id="ph-info" viewBox="0 0 256 256"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm16-40a8,8,0,0,1-8,8,16,16,0,0,1-16-16V128a8,8,0,0,1,0-16,16,16,0,0,1,16,16v40A8,8,0,0,1,144,176ZM112,84a12,12,0,1,1,12,12A12,12,0,0,1,112,84Z"/></symbol></svg>
   <main id="app-shell" class="app-shell">
     <!-- BACKGROUND BERLAPIS (parallax mengikuti kamera peta) -->
     <div id="bg-scene" class="bg-scene" aria-hidden="true">
@@ -27,7 +19,7 @@
     </div>
     <!-- JAM LIVE (WIB) -->
     <div id="live-clock" class="live-clock" role="timer" aria-label="Waktu sekarang, WIB">
-      <span class="lc-row"><i class="live-dot" aria-hidden="true"></i><span id="lc-time" class="lc-time">--:--:--</span></span>
+      <span class="lc-row"><svg class="ph lc-icon" aria-hidden="true"><use href="#ph-clock"/></svg><span id="lc-time" class="lc-time">--:--:--</span></span>
       <span class="lc-meta"><span id="lc-date">&nbsp;</span><b>WIB</b></span>
     </div>
 
@@ -63,12 +55,12 @@
             <span id="sched-station-name" class="sched-station-name">Manggarai</span>
             <span id="sched-summary" class="sched-summary"></span>
           </span>
-          <svg class="sched-chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 5.5l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <svg class="ph sched-chev" aria-hidden="true"><use href="#ph-caret-down"/></svg>
         </button>
         <div id="sched-body" class="sched-body">
           <div id="sched-tabs" class="sched-tabs" role="tablist" aria-label="Arah kereta"></div>
           <ol id="sched-list" class="sched-list" aria-live="polite"></ol>
-          <label class="sched-pick"><span>Ganti stasiun</span>
+          <label class="sched-pick"><span><svg class="ph" aria-hidden="true"><use href="#ph-map-pin"/></svg>Ganti stasiun</span>
             <select id="sched-station" class="sched-select"></select>
           </label>
           <p class="sched-foot">Gapeka 2026, update 1 Des 2026. Jadwal rencana, bukan posisi kereta real-time.</p>
@@ -102,8 +94,7 @@
             <span id="cs-trains-count" class="leg-count">12</span>
           </div>
           <div class="cs-actions">
-            <button id="btn-enter-3d" class="btn-3d">Lihat Peron →</button>
-            <button id="btn-clear-sel" class="btn-secondary" title="Kembali ke overview">Reset</button>
+            <button id="btn-clear-sel" class="btn-secondary" title="Kembali ke overview"><svg class="ph" aria-hidden="true"><use href="#ph-arrow-counter-clockwise"/></svg>Reset</button>
           </div>
         </div>
       </aside>
@@ -111,37 +102,10 @@
 
       <!-- Bottom-Right Floating Zoom Controls -->
       <div class="zoom-controls" aria-label="Kontrol Zoom Peta">
-        <button id="btn-zoom-in" class="zoom-btn" title="Zoom In">+</button>
-        <button id="btn-zoom-out" class="zoom-btn" title="Zoom Out">−</button>
-        <button id="btn-zoom-reset" class="zoom-btn" title="Reset Freemove View">↺</button>
+        <button id="btn-zoom-in" class="zoom-btn" title="Zoom In" aria-label="Zoom in"><svg class="ph" aria-hidden="true"><use href="#ph-plus"/></svg></button>
+        <button id="btn-zoom-out" class="zoom-btn" title="Zoom Out" aria-label="Zoom out"><svg class="ph" aria-hidden="true"><use href="#ph-minus"/></svg></button>
+        <button id="btn-zoom-reset" class="zoom-btn" title="Reset Freemove View" aria-label="Reset tampilan"><svg class="ph" aria-hidden="true"><use href="#ph-arrow-counter-clockwise"/></svg></button>
       </div>
-    </section>
-
-    <!-- LAYER 2: 2D ISOMETRIC SIDE-VIEW STATION & ARRIVING TRAIN -->
-    <section id="station-layer" class="station-layer" aria-label="Preview 2D Isometric Peron Stasiun">
-      <canvas id="station-canvas"></canvas>
-
-      <div class="hud-top">
-        <button id="btn-back-2d" class="hud-btn">← Kembali ke Peta</button>
-        <div class="cam-pills" aria-label="Pilih Bentuk Kereta">
-          <button class="cam-pill active" data-train="classic">KRL Klasik</button>
-          <button class="cam-pill" data-train="streamline">Streamline</button>
-          <button class="cam-pill" data-train="diesel">Lokal Hood</button>
-        </div>
-      </div>
-
-      <aside class="station-hud-card">
-        <div class="hud-card-head">
-          <span id="st3d-code" class="code-pill">B 26</span>
-          <span id="st3d-phase" class="phase-pill arriving">Kereta Masuk Peron...</span>
-        </div>
-        <h2 id="st3d-name" class="hud-title">Stasiun Bogor</h2>
-        <p id="st3d-meta" class="hud-meta">Bogor - Jakarta Kota · Peron 1</p>
-        <div class="hud-actions">
-          <button id="btn-replay-3d" class="hud-btn">Ulangi Kedatangan</button>
-          <button id="btn-depart-3d" class="hud-btn primary" disabled>Berangkatkan</button>
-        </div>
-      </aside>
     </section>
   </main>
 
